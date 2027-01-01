@@ -199,9 +199,10 @@
                     <p class="text-xs text-slate-300 mt-0.5">متابعة الدرجات، التفاعل، وسجل مخالفات الغش وتصوير الشاشة</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button id="seed-codes-btn" class="px-3.5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs font-bold flex items-center gap-1.5 transition" title="رفع وتفعيل الـ 500 كود عشوائي في Firestore">
+                    <input type="file" id="seed-codes-file-input" accept=".txt,.csv" class="hidden">
+                    <button id="seed-codes-btn" class="px-3.5 py-2 rounded-xl bg-tealbrand-600 hover:bg-tealbrand-500 text-white text-xs font-bold flex items-center gap-1.5 transition" title="اختر ملف الأكواد (TXT) لرفعها وتفعيلها في Firestore">
                         <i class="fa-solid fa-key"></i>
-                        <span>رفع الـ 500 كود</span>
+                        <span>رفع ملف الأكواد</span>
                     </button>
                     <button id="export-csv-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-file-excel"></i>
@@ -668,11 +669,11 @@
         };
 
         // رفع الـ 500 كود دفعة واحدة إلى Firestore (للمعلم فقط)
-        window.seedStudentCodesToFirestore = async (onProgress) => {
+        window.seedStudentCodesToFirestore = async (codesArray, onProgress) => {
             if (!window.fbReady || !firebaseUser || !db) {
                 throw new Error('Firebase غير جاهز.');
             }
-            const codes = ["ICT-23V7-AHD3", "ICT-26YY-NNNC", "ICT-27EY-7SE4", "ICT-27X8-SVNP", "ICT-2ACF-D32T", "ICT-2CNF-JVRB", "ICT-2FR7-JPC9", "ICT-2JJ7-ZV6E", "ICT-2NKM-Y9TS", "ICT-2NVW-WMRP", "ICT-2PDB-KQHR", "ICT-2WV6-ADB8", "ICT-2XCF-B9PH", "ICT-395V-BNC2", "ICT-39B8-47GC", "ICT-3ANC-RQSS", "ICT-3ASW-XCBC", "ICT-3EKF-NDP7", "ICT-3HXQ-ME78", "ICT-3KAD-XXRH", "ICT-3KJA-UJHN", "ICT-3PTC-DPB2", "ICT-3XYP-8GZ6", "ICT-3YU8-HHMY", "ICT-4349-P9DF", "ICT-47FE-S894", "ICT-4CVX-PP3U", "ICT-4CZZ-TAK8", "ICT-4DQM-J2ZK", "ICT-4JJD-SYT8", "ICT-4MUA-D4PJ", "ICT-4P87-PXSE", "ICT-4PFZ-589W", "ICT-4PGJ-YWBD", "ICT-4QM6-XJZQ", "ICT-4R6F-PBEZ", "ICT-4WGY-DT4X", "ICT-4X4H-9NVX", "ICT-537K-EGE9", "ICT-53CN-ZP3F", "ICT-55YJ-B5KE", "ICT-5944-FY3F", "ICT-59UY-8FCN", "ICT-5AJX-E8TN", "ICT-5C3J-FAC4", "ICT-5EJT-APCH", "ICT-5FR6-DT57", "ICT-5GBY-QJC3", "ICT-5GHS-8ZCP", "ICT-5JR4-A8ZT", "ICT-5K6J-MVQJ", "ICT-5KUF-Q5NC", "ICT-5MAU-EDAZ", "ICT-5MHJ-UGME", "ICT-5Q8Z-VRGP", "ICT-5UJV-BJN7", "ICT-5XGW-98MH", "ICT-62NV-C3NE", "ICT-63X3-9FMZ", "ICT-63ZZ-DVPE", "ICT-64NV-6UWW", "ICT-69KN-VHFT", "ICT-69KU-3AE6", "ICT-69NQ-RMTX", "ICT-6BJP-7Y4N", "ICT-6GXD-5GBS", "ICT-6HRH-KEHW", "ICT-6J3Z-YZBK", "ICT-6MH8-EPXM", "ICT-6MZ6-4ZX9", "ICT-6NZ6-8UXZ", "ICT-6R7Q-6AMQ", "ICT-6SH6-WKNM", "ICT-6Z4Q-RU42", "ICT-72GA-KRTG", "ICT-74KM-PZYA", "ICT-74SM-R6Q9", "ICT-7YXK-TR6Q", "ICT-7Z5W-N7ZS", "ICT-7ZZM-ZTRA", "ICT-83DS-X8MF", "ICT-85JE-AGHT", "ICT-892P-22EU", "ICT-892S-6TFA", "ICT-89PC-B8XT", "ICT-8AG6-TQXW", "ICT-8BY6-GMP5", "ICT-8EGX-849G", "ICT-8EM9-26TX", "ICT-8GE3-5WPT", "ICT-8HFD-ZVJD", "ICT-8HQJ-YRRH", "ICT-8K35-TUP6", "ICT-8MQW-U9WG", "ICT-8N67-GMWB", "ICT-8PSX-9GDA", "ICT-8Q7D-WG7Z", "ICT-8UTU-TC3C", "ICT-8W5Q-85NE", "ICT-8XFT-HKFP", "ICT-8XNB-CASZ", "ICT-8YUQ-WVFW", "ICT-922G-WJ5A", "ICT-945R-DNWH", "ICT-96RH-2RY5", "ICT-98CR-SR45", "ICT-993R-D4PV", "ICT-99DR-8J3G", "ICT-9D3Q-3N34", "ICT-9DMV-CCSV", "ICT-9GNM-V7EX", "ICT-9HYF-E7GS", "ICT-9J9J-SNUE", "ICT-9NYP-PHSG", "ICT-9QFA-PTPT", "ICT-9RJ2-YCWF", "ICT-9SQR-NKQM", "ICT-9T9Q-FESK", "ICT-9V5G-WB7J", "ICT-9XPK-ZV4N", "ICT-9Y4Q-CHEZ", "ICT-A2G4-JQ3G", "ICT-A3ZP-77U7", "ICT-A6CV-F2AW", "ICT-A7SV-VVFT", "ICT-AAV4-85S4", "ICT-AAZG-MNGZ", "ICT-ABST-JR9R", "ICT-ADKU-M9JD", "ICT-AHYB-2RZM", "ICT-AMY8-GMJP", "ICT-ANA8-VBH6", "ICT-AR4D-BV9Q", "ICT-ARGJ-KKNB", "ICT-AWQD-A6J7", "ICT-AXGN-5BN3", "ICT-AY4E-ZXAW", "ICT-B48U-F97D", "ICT-B666-B42G", "ICT-BBJA-CUUR", "ICT-BH36-229Q", "ICT-BJD4-N7GH", "ICT-BN3Y-YK5G", "ICT-BPVF-Z9CX", "ICT-BQ9A-AAF3", "ICT-BQVT-MGAQ", "ICT-BRY5-DZUX", "ICT-BRZT-N5UW", "ICT-BSUC-UUVD", "ICT-BUPU-PUWV", "ICT-BYGU-CUER", "ICT-BYVV-D7SK", "ICT-C2S3-69BG", "ICT-C6C4-EMB6", "ICT-C6NW-WYNB", "ICT-C74Z-VXDH", "ICT-C7KA-4J7A", "ICT-C8KH-3CBH", "ICT-C97Z-27FJ", "ICT-C9NK-Y4C2", "ICT-CCJQ-ABPE", "ICT-CDDN-EUQN", "ICT-CEDM-V2ZS", "ICT-CM5B-Z3HG", "ICT-CPSX-ED5Z", "ICT-CPXZ-AWMN", "ICT-CVFN-GAXJ", "ICT-CYF6-ZXJZ", "ICT-D4NF-YZ3E", "ICT-D5EJ-T3ZM", "ICT-DDMR-XR9F", "ICT-DHNE-HKQK", "ICT-DJKA-Q74X", "ICT-DJYX-WVJB", "ICT-DNQJ-KUE7", "ICT-DPNH-9WE2", "ICT-DT67-6T76", "ICT-DW7G-RRBC", "ICT-DX9Q-WV5A", "ICT-DYZ6-AJCJ", "ICT-E5TM-HW3M", "ICT-E6VJ-5V8Q", "ICT-E6XF-6RF6", "ICT-E8ZS-35TC", "ICT-E9NZ-XW5H", "ICT-EAJH-332U", "ICT-EAV6-3A5D", "ICT-EDRY-WFKX", "ICT-EG6G-N2U6", "ICT-EH4D-BJEK", "ICT-EKCM-4HHM", "ICT-EMBT-PNA3", "ICT-EMH8-N7H2", "ICT-EQYX-HW3F", "ICT-ERY5-4AKX", "ICT-EUZ4-BNCB", "ICT-EYKR-YKTX", "ICT-F4CM-7VVY", "ICT-F63N-ND4W", "ICT-F69R-AAEF", "ICT-F7UN-TWFD", "ICT-FC4Z-P47B", "ICT-FD8K-Q7T3", "ICT-FMKS-JVGF", "ICT-FMKY-P569", "ICT-FMWW-RGZ5", "ICT-FN8U-P2BU", "ICT-FSQR-84MK", "ICT-FSX6-2AST", "ICT-FSZJ-C3Y2", "ICT-FTA2-32CP", "ICT-FU2W-AYKP", "ICT-FUMX-FZ8T", "ICT-FWKA-HSJF", "ICT-FXSM-HT7T", "ICT-FY9D-SFHU", "ICT-G27A-DQ3B", "ICT-G3MX-UPQC", "ICT-G3NP-HBXH", "ICT-G4JW-2JPX", "ICT-G5NH-8QHD", "ICT-G8KZ-7TUA", "ICT-G923-88SC", "ICT-GE4R-SUZK", "ICT-GE88-4X87", "ICT-GECM-6B2X", "ICT-GFD2-5A8W", "ICT-GGDF-QW2J", "ICT-GJ2T-HMSP", "ICT-GMAU-Q8MJ", "ICT-GN94-DFEH", "ICT-GNUJ-WHAJ", "ICT-GS6D-B59E", "ICT-GS6T-JE3K", "ICT-GSVU-3XTS", "ICT-GVNX-Y4FR", "ICT-GYAF-JZVH", "ICT-H2PX-6VQ8", "ICT-H2WD-QZNW", "ICT-H5H7-HMGD", "ICT-H6JU-HM3N", "ICT-H98D-JSWG", "ICT-HB8B-WER8", "ICT-HGAY-P4EN", "ICT-HHDF-VMME", "ICT-HUN7-VQQK", "ICT-HV36-WY2N", "ICT-J3P5-6CBF", "ICT-J4GH-D3ZM", "ICT-J694-GC4X", "ICT-J9BX-WFB3", "ICT-J9GR-Z2ZE", "ICT-JA43-NE9J", "ICT-JC3K-E7AX", "ICT-JEFD-524K", "ICT-JMND-YK3M", "ICT-JN5U-RCUG", "ICT-JQNX-GRB3", "ICT-JQTQ-RYFN", "ICT-JVTZ-E9F4", "ICT-JZC5-HV28", "ICT-K7NS-BNU3", "ICT-K85T-GNKU", "ICT-KD3M-S2DZ", "ICT-KDMN-2ZNY", "ICT-KE2W-AN78", "ICT-KG5J-4ZRW", "ICT-KHKW-UVX3", "ICT-KJQR-PCUR", "ICT-KK8N-Q4K2", "ICT-KKE3-YUNQ", "ICT-KPAR-QHRA", "ICT-KS5W-Z5CZ", "ICT-KST2-HZC2", "ICT-M3YR-HYZM", "ICT-M5QZ-9VVW", "ICT-M9FG-K75M", "ICT-ME59-82BZ", "ICT-MECT-9C5K", "ICT-MGQR-NRMV", "ICT-MQMU-4JJ6", "ICT-MQVK-NSUV", "ICT-MRMZ-K26H", "ICT-MRVZ-TY5Q", "ICT-MSJD-WEV2", "ICT-MTJ9-3KMR", "ICT-MWAX-9QKW", "ICT-MWU6-K8G7", "ICT-MWW7-6U5H", "ICT-MY3E-FE86", "ICT-N243-C84B", "ICT-N2MB-WQCY", "ICT-N85F-28P8", "ICT-NACG-38VG", "ICT-NARJ-DRDT", "ICT-NBSG-DU7W", "ICT-ND4B-PJ7E", "ICT-NE8B-C79T", "ICT-NGH3-KFKZ", "ICT-NMCC-8ASB", "ICT-NMM8-ECN3", "ICT-NQRB-K844", "ICT-NS7K-GZ6E", "ICT-NTUD-DHC8", "ICT-NUNY-TNGR", "ICT-NV78-EDVG", "ICT-NZYV-C3GW", "ICT-P46N-8NUU", "ICT-P5G3-7NKB", "ICT-PA4Q-66ZD", "ICT-PAWB-FXUU", "ICT-PBMZ-7586", "ICT-PCR5-38RM", "ICT-PEXF-FZMX", "ICT-PHV8-FHW9", "ICT-PK73-FKFA", "ICT-PNXA-FWCR", "ICT-PP94-BJTX", "ICT-PTBV-ZDM3", "ICT-PUJ5-UJE7", "ICT-Q248-9ECA", "ICT-Q3B2-EEKX", "ICT-Q4VJ-Y4WS", "ICT-Q6UU-F35A", "ICT-QABK-CXRU", "ICT-QAUE-89ND", "ICT-QBQS-4JHW", "ICT-QBTC-WQBK", "ICT-QCE8-J9G2", "ICT-QCY7-N2MV", "ICT-QFHP-SW7A", "ICT-QFJ6-CZ92", "ICT-QGEV-BW28", "ICT-QGF2-36A3", "ICT-QGVV-YDZW", "ICT-QK49-FB9Q", "ICT-QK6K-YJ4Z", "ICT-QKRG-C399", "ICT-QP9U-GMQZ", "ICT-QQ4Y-97FJ", "ICT-QUK7-ADGG", "ICT-QUU3-6ERT", "ICT-QWNX-3EJF", "ICT-QWQQ-UAPG", "ICT-R3D7-37UA", "ICT-R7DW-RX49", "ICT-R84E-8V7N", "ICT-R859-VVRQ", "ICT-R9RJ-8YTP", "ICT-R9WB-ZDM2", "ICT-RAC8-59MD", "ICT-RCAC-HYHH", "ICT-RCGD-SC7Q", "ICT-RE9C-2QVW", "ICT-READ-YDUA", "ICT-REUX-MKV5", "ICT-REZQ-PQ9C", "ICT-RJHQ-DXJM", "ICT-RK8S-H3M3", "ICT-RMZR-7VWQ", "ICT-RUWQ-K7Y5", "ICT-RWS3-2EJ5", "ICT-RXZG-XWY6", "ICT-RZ4R-6T93", "ICT-RZGE-35QK", "ICT-S2A2-P8KG", "ICT-S2WC-5M7G", "ICT-S3BJ-HJT2", "ICT-S489-U7CV", "ICT-SBX9-G6TA", "ICT-SD2M-TPW7", "ICT-SJ27-J3M5", "ICT-SNPP-RT3G", "ICT-SSCX-TU7W", "ICT-SSWV-3ATW", "ICT-SV3Z-Q8NZ", "ICT-SWKR-DZC4", "ICT-T2Y8-SPR6", "ICT-T58C-65DG", "ICT-T9HK-HSHB", "ICT-TA9Z-44V4", "ICT-TAZS-ZRAE", "ICT-TFRV-YGJ7", "ICT-TFXH-GYAM", "ICT-TQNH-HCBF", "ICT-TRHY-6XMW", "ICT-TVJV-JT9M", "ICT-TYVZ-DYJ7", "ICT-TZBF-R4B8", "ICT-TZWT-SZZV", "ICT-U4AJ-JJKC", "ICT-U4SU-XTR9", "ICT-U5F4-E3R3", "ICT-U6JU-FDF7", "ICT-U72E-9VMB", "ICT-UATB-ZQ5F", "ICT-UB7U-64AC", "ICT-UD4E-YXXX", "ICT-UE88-8HEV", "ICT-UGFU-EWZK", "ICT-UJ4K-BA5P", "ICT-UK8F-T79M", "ICT-UKG8-K873", "ICT-UMS4-HPRX", "ICT-UNPP-AFYA", "ICT-UPE5-2C23", "ICT-UTHU-A2DA", "ICT-UVBU-9TN5", "ICT-UWYN-RDJF", "ICT-UY3A-DMWM", "ICT-V5KT-KAR3", "ICT-V82Y-HFHS", "ICT-V8MQ-KQTN", "ICT-V9TV-UAZ6", "ICT-VD26-URHE", "ICT-VDBP-45QM", "ICT-VDVB-466B", "ICT-VJ25-6WED", "ICT-VK2U-SZ2C", "ICT-VQ4D-HYAK", "ICT-VQSD-MKDH", "ICT-VZ3W-HJZ9", "ICT-W26D-5CC2", "ICT-W2NM-7ZGV", "ICT-W4BR-8SJF", "ICT-W5PQ-QHUG", "ICT-W6P2-4P4J", "ICT-W6VH-EDBR", "ICT-W8V9-SA9N", "ICT-WBKC-AT6K", "ICT-WD8G-4YK8", "ICT-WF2X-98B7", "ICT-WGVF-HGHG", "ICT-WME3-JSWX", "ICT-WPG5-XE4H", "ICT-WRAX-BZ5R", "ICT-WUPD-F45J", "ICT-WWDM-RUTK", "ICT-WWM3-42UP", "ICT-WXQ4-6Q3H", "ICT-WXS7-33WY", "ICT-WYBB-43JB", "ICT-WZUP-BFV9", "ICT-X2KS-3E69", "ICT-X6GW-5VAS", "ICT-X6T3-KQ3J", "ICT-X7HN-S7QX", "ICT-X7SS-X5ZM", "ICT-XDWK-YH7G", "ICT-XEEX-FAUQ", "ICT-XHG7-NVZK", "ICT-XHNT-FBTA", "ICT-XKJT-HQPZ", "ICT-XMCW-BHBF", "ICT-XPC6-W24E", "ICT-XQPP-BEJK", "ICT-XRC3-VYP9", "ICT-XRCK-62H9", "ICT-XYDJ-2A63", "ICT-Y2S9-WDYJ", "ICT-Y5XZ-TKHH", "ICT-Y623-NSD9", "ICT-Y6PD-FK7X", "ICT-Y7U3-G8HT", "ICT-Y9NB-HQGP", "ICT-YD8J-2XE7", "ICT-YEHE-S94H", "ICT-YESR-AKPA", "ICT-YEXN-VDDS", "ICT-YEZE-EES9", "ICT-YGVC-QYRB", "ICT-YHFK-GKZ9", "ICT-YHFX-P25H", "ICT-YN86-DZ7K", "ICT-YNX6-Q295", "ICT-YRE8-FPJD", "ICT-YRK3-95AK", "ICT-YS88-M7G6", "ICT-YUWZ-93SC", "ICT-YV3H-V7B8", "ICT-YVAJ-MRMY", "ICT-YZ6E-TPQF", "ICT-YZNH-PNDW", "ICT-YZTA-6ECZ", "ICT-Z43B-H3PZ", "ICT-Z4HU-777U", "ICT-Z88A-KMQQ", "ICT-Z8YM-RA3G", "ICT-Z9TW-5CUA", "ICT-ZAPD-A7QX", "ICT-ZFPV-6NB3", "ICT-ZFYN-H3F6", "ICT-ZHD4-T4DS", "ICT-ZJHM-BDCZ", "ICT-ZPQZ-AY36", "ICT-ZRJB-9U64", "ICT-ZSK4-F356", "ICT-ZWJ9-2VQ9", "ICT-ZWUV-MYP3", "ICT-ZXMY-6J3M"];
+            const codes = Array.from(new Set(codesArray.map(c => String(c || '').trim().toUpperCase()).filter(Boolean)));
             const batchSize = 250;
             for (let i = 0; i < codes.length; i += batchSize) {
                 const chunk = codes.slice(i, i + batchSize);
@@ -3395,16 +3396,31 @@ if ($term === '' || $definition === '') {
             renderDashboardTable(window.allStudentsData || [], e.target.value);
         });
         const seedBtn = document.getElementById('seed-codes-btn');
-        if (seedBtn) {
-            seedBtn.addEventListener('click', async () => {
+        const seedFileInput = document.getElementById('seed-codes-file-input');
+        if (seedBtn && seedFileInput) {
+            seedBtn.addEventListener('click', () => {
                 if (!window.seedStudentCodesToFirestore) {
                     showToast('خدمة Firebase غير جاهزة.', 'warning');
                     return;
                 }
+                seedFileInput.value = '';
+                seedFileInput.click();
+            });
+            seedFileInput.addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
                 seedBtn.disabled = true;
-                seedBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الرفع...</span>';
+                seedBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري القراءة...</span>';
                 try {
-                    const total = await window.seedStudentCodesToFirestore((done, all) => {
+                    const text = await file.text();
+                    // استخراج الأكواد سواء من ملف TXT أو CSV
+                    const codes = text.split(/[
+,;]+/).map(s => s.trim().toUpperCase()).filter(s => s.startsWith('ICT-'));
+                    if (!codes.length) {
+                        showToast('لم يتم العثور على أكواد صالحة داخل الملف (يجب أن تبدأ بـ ICT-).', 'warning');
+                        return;
+                    }
+                    const total = await window.seedStudentCodesToFirestore(codes, (done, all) => {
                         seedBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>${done} / ${all}</span>`;
                     });
                     showToast(`تم رفع وتفعيل ${total} كود بنجاح في Firestore!`, 'success');
@@ -3413,7 +3429,7 @@ if ($term === '' || $definition === '') {
                     showToast('فشل رفع الأكواد: تأكد من نشر قواعد Firestore Rules الجديدة.', 'warning');
                 } finally {
                     seedBtn.disabled = false;
-                    seedBtn.innerHTML = '<i class="fa-solid fa-key"></i><span>رفع الـ 500 كود</span>';
+                    seedBtn.innerHTML = '<i class="fa-solid fa-key"></i><span>رفع ملف الأكواد</span>';
                 }
             });
         }
