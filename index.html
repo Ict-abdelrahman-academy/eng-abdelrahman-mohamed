@@ -680,7 +680,7 @@
                 const batch = writeBatch(db);
                 chunk.forEach(code => {
                     const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_codes', code);
-                    batch.set(ref, { code, used: false, blocked: false, createdAt: Date.now() }, { merge: true });
+                    batch.set(ref, { code, used: false, blocked: false, createdAt: Date.now() });
                 });
                 await batch.commit();
                 if (typeof onProgress === 'function') {
@@ -3425,7 +3425,7 @@ if ($term === '' || $definition === '') {
                     showToast(`تم رفع وتفعيل ${total} كود بنجاح في Firestore!`, 'success');
                 } catch (err) {
                     console.error(err);
-                    showToast('فشل رفع الأكواد: تأكد من نشر قواعد Firestore Rules الجديدة.', 'warning');
+                    showToast('فشل رفع الأكواد: ' + (err.message || err.code), 'warning');
                 } finally {
                     seedBtn.disabled = false;
                     seedBtn.innerHTML = '<i class="fa-solid fa-key"></i><span>رفع ملف الأكواد</span>';
