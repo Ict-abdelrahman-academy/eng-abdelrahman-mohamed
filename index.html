@@ -528,7 +528,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // تهيئة Firebase مع قواعد المسارات الصارمة والمصادقة المسبقة
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -633,7 +633,74 @@
             }
         };
 
-        // التحقق من كود الطالب وحجزه في Firestore
+        // حفظ المنهج بالكامل في السحابة (للمعلم فقط)
+        window.cloudSaveCurriculum = async (curriculumData) => {
+            if (!db || !firebaseUser) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum', 'main');
+                await setDoc(ref, {
+                    data: JSON.stringify(curriculumData),
+                    updatedAt: Date.now()
+                });
+            } catch (err) {
+                console.error('cloudSaveCurriculum error:', err);
+            }
+        };
+
+        // الاستماع اللحظي لتحديثات المنهج (للطلاب والمعلم)
+        window.subscribeCurriculum = (callback) => {
+            if (!db || !firebaseUser) return;
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'curriculum', 'main');
+            onSnapshot(ref, (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    if (d && d.data) {
+                        try {
+                            const parsed = JSON.parse(d.data);
+                            callback(parsed);
+                        } catch (e) { console.error('Parse curriculum error:', e); }
+                    }
+                }
+            }, (err) => console.warn('Curriculum snapshot error:', err));
+        };
+
+
+        /*
+         * =========================================================
+         * قواعد أمان Firestore المحدّثة (يجب نسخها ونشرها في Firebase Console):
+         * =========================================================
+         * - تمنع الطالب من تعديل أكواد الطلاب الآخرين أو بياناتهم.
+         * - تقيد الحقول المسموح بتعديلها باستخدام affectedKeys().hasOnly(...).
+         * - ملاحظة: runTransaction يمنع تعارض التفعيل المتزامن (Race Condition) فقط،
+         *   بينما الحماية الحقيقية تأتي من قواعد Firestore أدناه.
+         *
+         * match /student_codes/{code} {
+         *   allow get: if isSignedIn();
+         *   allow list, create, delete: if isTeacher();
+         *   allow update: if isTeacher() || (
+         *     isSignedIn() &&
+         *     resource.data.blocked == false &&
+         *     request.resource.data.blocked == false &&
+         *     request.resource.data.used == true &&
+         *     request.resource.data.code == resource.data.code &&
+         *     request.resource.data.uid == request.auth.uid &&
+         *     request.resource.data.deviceId is string &&
+         *     request.resource.data.deviceId != '' &&
+         *     request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+         *       'used', 'studentName', 'uid', 'deviceId', 'claimedAt', 'lastLoginAt'
+         *     ]) &&
+         *     (
+         *       resource.data.used == false ||
+         *       (
+         *         resource.data.uid == request.auth.uid &&
+         *         resource.data.deviceId == request.resource.data.deviceId
+         *       )
+         *     )
+         *   );
+         * }
+         * =========================================================
+         */
+        // التحقق من كود الطالب وحجزه بشكل ذري (Atomic Transaction) في Firestore
         window.verifyAndClaimStudentCode = async (rawCode, name, deviceId) => {
             const code = String(rawCode || '').trim().toUpperCase();
             if (!code) return { ok: false, message: 'من فضلك أدخل كود الطالب.' };
@@ -642,29 +709,38 @@
             }
             try {
                 const ref = doc(db, 'artifacts', appId, 'public', 'data', 'student_codes', code);
-                const snap = await getDoc(ref);
-                if (!snap.exists()) {
-                    return { ok: false, message: 'الكود غير صحيح أو غير مسجل لدى المعلم.' };
-                }
-                const data = snap.data() || {};
-                if (data.blocked) {
-                    return { ok: false, message: 'تم حظر هذا الكود من قبل المعلم.' };
-                }
-                if (data.used && data.uid && data.uid !== firebaseUser.uid) {
-                    return { ok: false, message: 'هذا الكود مُستخدم بالفعل من جهاز أو طالب آخر!' };
-                }
-                await setDoc(ref, {
-                    code,
-                    used: true,
-                    studentName: name,
-                    uid: firebaseUser.uid,
-                    deviceId: deviceId || '',
-                    claimedAt: Date.now()
-                }, { merge: true });
-                return { ok: true, code };
+                const result = await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(ref);
+                    if (!snap.exists()) {
+                        return { ok: false, message: 'الكود غير صحيح أو غير مسجل لدى المعلم.' };
+                    }
+                    const data = snap.data() || {};
+                    if (data.blocked) {
+                        return { ok: false, message: 'تم حظر هذا الكود من قبل المعلم.' };
+                    }
+                    if (data.used) {
+                        if (data.deviceId && deviceId && data.deviceId !== deviceId) {
+                            return { ok: false, message: 'هذا الكود مربوط بجهاز آخر ولا يمكن استخدامه على هذا الجهاز!' };
+                        }
+                        if (data.uid && data.uid !== firebaseUser.uid) {
+                            return { ok: false, message: 'هذا الكود مُستخدم بالفعل من جهاز أو طالب آخر!' };
+                        }
+                    }
+                    transaction.set(ref, {
+                        code,
+                        used: true,
+                        studentName: name,
+                        uid: firebaseUser.uid,
+                        deviceId: deviceId || '',
+                        claimedAt: data.claimedAt || Date.now(),
+                        lastLoginAt: Date.now()
+                    }, { merge: true });
+                    return { ok: true, code };
+                });
+                return result;
             } catch (err) {
-                console.error('verifyAndClaimStudentCode error:', err);
-                return { ok: false, message: 'تعذر التحقق من الكود (تأكد من نشر قواعد Firestore الجديدة).' };
+                console.error('verifyAndClaimStudentCode transaction error:', err);
+                return { ok: false, message: 'تعذر التحقق من الكود أو حجزه (تأكد من قواعد Firestore).' };
             }
         };
 
@@ -2542,6 +2618,9 @@ if ($term === '' || $definition === '') {
         function saveData() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(curriculum));
+                if (currentRole === 'teacher' && window.cloudSaveCurriculum) {
+                    window.cloudSaveCurriculum(curriculum);
+                }
             } catch (e) {
                 console.error('Save failed', e);
             }
@@ -3617,6 +3696,21 @@ if ($term === '' || $definition === '') {
             loadData();
             if (window.innerWidth < 1024) toggleSidebar(false);
             renderSlide();
+
+            // مزامنة المنهج من السحابة تلقائياً
+            setTimeout(() => {
+                if (window.subscribeCurriculum) {
+                    window.subscribeCurriculum((cloudData) => {
+                        if (Array.isArray(cloudData) && cloudData.length) {
+                            curriculum = cloudData;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(curriculum));
+                            rebuildFlatSlides();
+                            currentIndex = Math.min(currentIndex, flatSlides.length - 1);
+                            renderSlide();
+                        }
+                    });
+                }
+            }, 1500);
         });
     </script>
 </body>
