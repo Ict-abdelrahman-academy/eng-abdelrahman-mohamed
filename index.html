@@ -670,8 +670,8 @@
 
         // رفع الـ 500 كود دفعة واحدة إلى Firestore (للمعلم فقط)
         window.seedStudentCodesToFirestore = async (codesArray, onProgress) => {
-            if (!window.fbReady || !firebaseUser || !db) {
-                throw new Error('Firebase غير جاهز.');
+            if (!db || !firebaseUser) {
+                throw new Error('يرجى تسجيل الدخول كمعلم أولاً.');
             }
             const codes = Array.from(new Set(codesArray.map(c => String(c || '').trim().toUpperCase()).filter(Boolean)));
             const batchSize = 250;
@@ -694,6 +694,7 @@
             if (!auth) throw new Error('Firebase Auth غير مهيأ بعد.');
             const cred = await signInWithEmailAndPassword(auth, email, password);
             firebaseUser = cred.user;
+            window.fbReady = true;
             return cred.user;
         };
         window.fbSignOut = async () => {
