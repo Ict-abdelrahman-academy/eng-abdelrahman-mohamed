@@ -168,8 +168,12 @@
                 <!-- نموذج دخول المعلم -->
                 <form id="teacher-login-form" class="space-y-3.5 hidden">
                     <div>
-                        <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">رمز مرور المعلم (Eng/ Abdelrahman Mohamed)</label>
-                        <input id="teacher-pin-input" type="password" required placeholder="أدخل رمز المرور..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-sky-500 text-sm font-semibold text-center tracking-widest">
+                        <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">البريد الإلكتروني للمعلم (Firebase Auth)</label>
+                        <input id="teacher-email-input" type="email" required placeholder="teacher@example.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-sky-500 text-sm font-semibold" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">كلمة مرور المعلم</label>
+                        <input id="teacher-password-input" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-navy-800 border border-slate-200 dark:border-slate-700 outline-none focus:border-sky-500 text-sm font-semibold" dir="ltr">
                     </div>
                     <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-black text-sm shadow-lg transition">
                         دخول بوابة المعلم والتحكم
@@ -514,7 +518,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // تهيئة Firebase مع قواعد المسارات الصارمة والمصادقة المسبقة
@@ -620,6 +624,19 @@
                 console.error('cloudRemoveBlock error:', err);
             }
         };
+
+        window.fbSignInTeacher = async (email, password) => {
+            if (!auth) throw new Error('Firebase Auth غير مهيأ بعد.');
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            firebaseUser = cred.user;
+            return cred.user;
+        };
+        window.fbSignOut = async () => {
+            if (!auth) return;
+            await signOut(auth);
+            firebaseUser = null;
+        };
+        window.fbGetUid = () => (firebaseUser ? firebaseUser.uid : null);
 
         initFirebase();
     </script>
@@ -1577,6 +1594,7 @@
       <h1>تحيا مصر</h1>
     </p>
     <a href="test2.html">الصفحة الثانية</a>
+  
   </body>
 </html>`,
                                 exampleTitle: 'ملاحظات سريعة على HTML',
@@ -1670,7 +1688,7 @@ if ($connect) {
 }
 ?>`,
                                 exampleTitle: 'شرح الدوال',
-                                exampleText: '<code>mysql_connect()</code> بتتصل بالخادم وبترجع True أو False، و <code>mysql_select_db()</code> بتختار قاعدة البيانات ولو في مشكلة بتوقف التنفيذ بـ <code>or die()</code>.'
+                                exampleText: '<code>mysql_connect()</code> بتتصل بالخادم وبترجع True أو False، و <code>mysql_select_db()</code> بتختار قاعدة البيانات ولو في مشكلة بتوقف التنفيذ بـ <code>or die()</code>.<br><span class="inline-block mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">💡 تنويه علمي حديث: دوال <code>mysql_*</code> هي المعتمدة في منهج الكتاب للامتحان، لكن في مشاريع الويب الحديثة وإصدارات PHP الجديدة بنستخدم <code>mysqli</code> أو <code>PDO</code> بدلاً منها.</span>'
                             },
                             {
                                 id: 'u3-l1-q1',
@@ -1818,7 +1836,7 @@ for ($i = 1; $i <= 5; $i++) {
                                     rows: [
                                         ['الظهور في الـ URL', 'تظهر البيانات في شريط العنوان.', 'لا تظهر البيانات في شريط العنوان.'],
                                         ['الأمان وكلمات السر', 'غير آمنة لكلمات السر.', 'تُستخدم لإرسال كلمات السر والبيانات الهامة.'],
-                                        ['الحد الأقصى للبيانات', 'تصل إلى 7607 حرف.', 'تصل إلى 8Mb.']
+                                        ['الحد الأقصى للبيانات', 'تصل إلى 7607 حرف (حسب الكتاب المدرسي، وعملياً يُنصح بأقل من ~2000 حرف للتوافق مع كل المتصفحات).', 'تصل إلى 8Mb.']
                                     ]
                                 },
                                 exampleTitle: 'خاصية رفع الصور الضرورية',
@@ -1870,7 +1888,7 @@ if (isset($_POST['Submit1'])) {
 }
 ?>`,
                                 exampleTitle: 'تأكد من الإضافة عبر phpMyAdmin',
-                                exampleText: 'افتح الرابط <code>localhost/phpmyadmin</code> وادخل قاعدة البيانات <code>dbdictionary</code> وجدول <code>terms</code> هتلاقي المصطلح الجديد موجود! وعلامة <code>@</code> قبل <code>$file</code> بتمنع ظهور رسالة خطأ لو المتغير فاضي.'
+                                exampleText: 'افتح الرابط <code>localhost/phpmyadmin</code> وادخل قاعدة البيانات <code>dbdictionary</code> وجدول <code>terms</code> هتلاقي المصطلح الجديد موجود! وعلامة <code>@</code> قبل <code>$file</code> بتمنع ظهور رسالة خطأ لو المتغير فاضي.<br><span class="inline-block mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">💡 تنويه علمي حديث: دوال <code>mysql_*</code> هي المعتمدة في منهج الكتاب للامتحان، لكن في إصدارات PHP الحديثة (7 و8) أُزيلت هذه الدوال ويُستخدم بدلاً منها <code>mysqli</code> أو <code>PDO</code> مع الاستعلامات المُحضّرة (Prepared Statements) لحماية الموقع.</span>'
                             },
                             {
                                 id: 'u3-l3-q1',
@@ -1923,7 +1941,7 @@ while ($row = mysql_fetch_array($result)) {
 }
 ?>`,
                                 exampleTitle: 'شرح الدالة ببساطة',
-                                exampleText: 'دالة <code>mysql_fetch_array()</code> بتجيب سجل واحد (صف) من الجدول وتحوله لمصفوفة تقدر تقرأ منها أي حقل باسمه زي <code>$row[\'Term\']</code>.'
+                                exampleText: 'دالة <code>mysql_fetch_array()</code> بتجيب سجل واحد (صف) من الجدول وتحوله لمصفوفة تقدر تقرأ منها أي حقل باسمه زي <code>$row[\'Term\']</code>.<br><span class="inline-block mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">💡 تنويه علمي حديث: دوال <code>mysql_*</code> هي المعتمدة في منهج الكتاب للامتحان، لكن في إصدارات PHP الحديثة (7 و8) أُزيلت هذه الدوال ويُستخدم بدلاً منها <code>mysqli</code> أو <code>PDO</code> مع الاستعلامات المُحضّرة (Prepared Statements) لحماية الموقع.</span>'
                             },
                             {
                                 id: 'u3-l3-q3-fetch',
@@ -1950,7 +1968,7 @@ if (mysql_num_rows($result) == 0) {
 }
 ?>`,
                                 exampleTitle: 'فايدة الدالة',
-                                exampleText: 'بتخلي تجربة المستخدم احترافية جداً، لأنها بترد عليه برسالة واضحة لو الكلمة اللي بيدور عليها مش موجودة!'
+                                exampleText: 'بتخلي تجربة المستخدم احترافية جداً، لأنها بترد عليه برسالة واضحة لو الكلمة اللي بيدور عليها مش موجودة!<br><span class="inline-block mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">💡 تنويه علمي حديث: دوال <code>mysql_*</code> هي المعتمدة في منهج الكتاب للامتحان، لكن في إصدارات PHP الحديثة (7 و8) أُزيلت هذه الدوال ويُستخدم بدلاً منها <code>mysqli</code> أو <code>PDO</code> مع الاستعلامات المُحضّرة (Prepared Statements) لحماية الموقع.</span>'
                             },
                             {
                                 id: 'u3-l3-s6-update-del',
@@ -1966,7 +1984,7 @@ mysql_query("UPDATE terms SET Defe = '$new_defe' WHERE Id = '$id'");
 mysql_query("DELETE FROM terms WHERE Id = '$id'");
 ?>`,
                                 exampleTitle: 'تحذير ذهبي!',
-                                exampleText: 'لو نسيت تكتب <code>WHERE Id = \'$id\'</code> مع <code>UPDATE</code> أو <code>DELETE</code>، هتعدل أو تمسح كل المصطلحات اللي في الجدول مرة واحدة!'
+                                exampleText: 'لو نسيت تكتب <code>WHERE Id = \'$id\'</code> مع <code>UPDATE</code> أو <code>DELETE</code>، هتعدل أو تمسح كل المصطلحات اللي في الجدول مرة واحدة!<br><span class="inline-block mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">💡 تنويه علمي حديث: دوال <code>mysql_*</code> هي المعتمدة في منهج الكتاب للامتحان، لكن في إصدارات PHP الحديثة (7 و8) أُزيلت هذه الدوال ويُستخدم بدلاً منها <code>mysqli</code> أو <code>PDO</code> مع الاستعلامات المُحضّرة (Prepared Statements) لحماية الموقع.</span>'
                             },
                             {
                                 id: 'u3-l3-q4-update-del',
@@ -2240,6 +2258,118 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
                     }
                 ]
             }
+        ,
+            {
+                id: 'u4-supplement',
+                title: 'ملحق إضافي: تطبيقات ومهارات داعمة للمنهج',
+                icon: 'fa-graduation-cap',
+                lessons: [
+                    {
+                        id: 'u4-l1',
+                        title: 'الموضوع الأول: اختبار الموقع واكتشاف الأخطاء',
+                        slides: [
+                            {
+                                id: 'u4-l1-s1',
+                                type: 'concept',
+                                badge: 'اختبار المشروع',
+                                title: 'اختبر موقع القاموس قبل تسليمه',
+                                content: `بعد الانتهاء من بناء الموقع، لا تكتفِ بأن الصفحة فتحت فقط. اختبر كل وظيفة على حدة:<br><ol class="list-decimal pr-6 mt-3 space-y-2"><li><strong>اختبار الإضافة:</strong> أضف مصطلحًا جديدًا وتأكد من ظهوره في جدول <code>terms</code>.</li><li><strong>اختبار البحث:</strong> ابحث عن مصطلح موجود، ثم جرّب كلمة غير موجودة.</li><li><strong>اختبار التعديل:</strong> غيّر تعريف مصطلح وتأكد أن السجل الصحيح وحده هو الذي تغير.</li><li><strong>اختبار الحذف:</strong> احذف سجلًا تجريبيًا وتأكد من اختفائه.</li><li><strong>اختبار الصور:</strong> تأكد من ظهور الصورة وأن مسارها صحيح.</li><li><strong>اختبار الروابط:</strong> جرّب روابط <code>Header.php</code> والتنقل بين الصفحات.</li></ol>`,
+                                exampleTitle: 'قاعدة مهمة',
+                                exampleText: 'اختبر الحالات الصحيحة والخاطئة، مثل ترك حقل فارغ أو البحث عن مصطلح غير مسجل.'
+                            },
+                            {
+                                id: 'u4-l1-s2',
+                                type: 'concept',
+                                badge: 'اكتشاف الأخطاء Debugging',
+                                title: 'كيف تتعامل مع الخطأ البرمجي؟',
+                                content: `اتبع خطوات مرتبة بدل تغيير أكواد كثيرة عشوائيًا:<ol class="list-decimal pr-6 mt-3 space-y-2"><li>اقرأ رسالة الخطأ وحدد اسم الملف ورقم السطر إن وُجدا.</li><li>راجع علامات الاقتباس والأقواس والفواصل المنقوطة.</li><li>تأكد من كتابة أسماء الملفات والجداول والحقول كما هي.</li><li>تأكد من تشغيل Apache وMySQL في XAMPP.</li><li>راجع بيانات الاتصال واسم قاعدة البيانات.</li><li>أعد الاختبار بعد كل تعديل صغير.</li></ol>`,
+                                exampleTitle: 'مثال',
+                                exampleText: 'لو ظهرت رسالة تفيد بعدم العثور على جدول، راجع اسم قاعدة البيانات واسم الجدول بدل تعديل كود HTML.'
+                            },
+                            {
+                                id: 'u4-l1-q1',
+                                type: 'quiz',
+                                badge: 'اختبر فهمك',
+                                title: 'سؤال: اختبار وظائف الموقع',
+                                question: 'بعد تنفيذ أمر UPDATE، ما أفضل طريقة للتأكد من نجاح التعديل؟',
+                                options: ['إغلاق المتصفح فورًا', 'إعادة البحث عن السجل ومراجعة القيمة الجديدة', 'حذف قاعدة البيانات', 'تغيير اسم ملف HTML'],
+                                correctIndex: 1,
+                                explanation: 'صحيح؛ نتحقق من النتيجة الفعلية بإعادة عرض السجل ومراجعة القيمة التي تم تعديلها.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u4-l2',
+                        title: 'الموضوع الثاني: جودة البيانات وحماية الموقع',
+                        slides: [
+                            {
+                                id: 'u4-l2-s1',
+                                type: 'concept',
+                                badge: 'جودة البيانات',
+                                title: 'تحقق من بيانات النموذج قبل حفظها',
+                                content: `قبل إرسال بيانات المصطلح إلى قاعدة البيانات، تأكد من:<ul class="list-disc pr-6 mt-3 space-y-2"><li>عدم ترك اسم المصطلح أو تعريفه فارغًا.</li><li>أن رقم السجل المستخدم في التعديل أو الحذف رقم صحيح.</li><li>أن الملف المرفوع صورة مسموح بها وبحجم مناسب.</li><li>عرض رسالة واضحة للمستخدم عند النجاح أو عند وجود خطأ.</li><li>عدم الاعتماد على التحقق في المتصفح وحده؛ يجب إعادة التحقق على الخادم باستخدام PHP.</li><li>في المشاريع الحديثة يُفضّل استخدام <strong>الاستعلامات المُحضّرة (Prepared Statements)</strong> لمنع ثغرة حقن SQL، وفحص امتداد ونوع الصورة المرفوعة فعلياً.</li></ul>`,
+                                exampleTitle: 'تذكّر',
+                                exampleText: 'التحقق في HTML يحسن تجربة المستخدم، لكن التحقق على الخادم ضروري لأن بيانات المتصفح يمكن تغييرها.'
+                            },
+                            {
+                                id: 'u4-l2-s2',
+                                type: 'code',
+                                badge: 'إثراء برمجي',
+                                title: 'مثال تحقق بسيط باستخدام PHP',
+                                content: `المثال التالي يوضح فحص الحقول المطلوبة قبل متابعة الحفظ. وهو مثال تعليمي مستقل يضاف إلى ما درسته في الكتاب:`,
+                                code: `<?php
+$term = trim($_POST['txt_term'] ?? '');
+$definition = trim($_POST['TextArea1'] ?? '');
+
+if ($term === '' || $definition === '') {
+    echo 'من فضلك أدخل المصطلح والتعريف.';
+} else {
+    echo 'البيانات الأساسية مكتملة.';
+}
+?>`,
+                                exampleTitle: 'شرح الفكرة',
+                                exampleText: '<code>trim()</code> تزيل المسافات الزائدة، و<code>??</code> توفر قيمة بديلة عند عدم وجود الحقل، والشرط <code>if</code> يفحص أن الحقول ليست فارغة.'
+                            },
+                            {
+                                id: 'u4-l2-q1',
+                                type: 'quiz',
+                                badge: 'اختبر فهمك',
+                                title: 'سؤال: حماية البيانات',
+                                question: 'لماذا نعيد التحقق من بيانات النموذج داخل PHP حتى لو استخدمنا required في HTML؟',
+                                options: ['لأن HTML لا يعرض النصوص', 'لأن المستخدم يستطيع تجاوز تحقق المتصفح أو إرسال طلب مباشر', 'لأن PHP لا يتعامل مع النماذج', 'لأن قاعدة البيانات لا تخزن النصوص'],
+                                correctIndex: 1,
+                                explanation: 'صحيح؛ تحقق المتصفح مساعد فقط، أما الخادم فيجب أن يتحقق من البيانات قبل تخزينها.'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'u4-l3',
+                        title: 'الموضوع الثالث: قائمة مراجعة المشروع النهائي',
+                        slides: [
+                            {
+                                id: 'u4-l3-s1',
+                                type: 'concept',
+                                badge: 'قائمة مراجعة',
+                                title: 'هل مشروع القاموس جاهز للتسليم؟',
+                                content: `<ul class="list-disc pr-6 mt-3 space-y-2"><li>قاعدة البيانات <code>dbdictionary</code> موجودة وجدول <code>terms</code> يحتوي الحقول المطلوبة.</li><li>الاتصال بقاعدة البيانات يعمل من خلال ملف الاتصال المخصص.</li><li>الصفحة الرئيسية وروابط التنقل تعمل.</li><li>يمكن إضافة مصطلح والبحث عنه وتعديل بياناته وحذفه.</li><li>الصور محفوظة في المجلد الصحيح وتظهر دون أخطاء.</li><li>رسائل النجاح والخطأ مفهومة.</li><li>تم اختبار المشروع ببيانات تجريبية قبل التسليم.</li><li>توجد نسخة احتياطية من ملفات المشروع وقاعدة البيانات.</li></ul>`,
+                                exampleTitle: 'تسليم منظم',
+                                exampleText: 'رتّب ملفات PHP والصور في مجلد المشروع، واحتفظ بنسخة احتياطية من قاعدة البيانات قبل أي تعديل كبير.'
+                            },
+                            {
+                                id: 'u4-l3-q1',
+                                type: 'quiz',
+                                badge: 'تقييم ختامي إضافي',
+                                title: 'سؤال: النسخة الاحتياطية',
+                                question: 'ما الإجراء الأفضل قبل إجراء تعديلات كبيرة على قاعدة البيانات؟',
+                                options: ['حذف كل السجلات', 'أخذ نسخة احتياطية', 'إيقاف المتصفح فقط', 'تغيير امتداد ملفات PHP'],
+                                correctIndex: 1,
+                                explanation: 'ممتاز؛ النسخة الاحتياطية تساعدك على استعادة البيانات إذا حدث خطأ أثناء التعديل.'
+                            }
+                        ]
+                    }
+                ]
+            }
+
         ];
 
         /* =========================================================
@@ -2331,7 +2461,7 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
                 updatedAt: ''
             }
         };
-        const TEACHER_PIN = '662002';
+        // المصادقة الحقيقية للمعلم تتم الآن عبر Firebase Authentication (Email/Password) وتُفرض من خادم Firestore.
 
         function loadData() {
             try {
@@ -2469,7 +2599,7 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
 
             const delSlideBtn = document.getElementById('delete-slide-btn');
             if (delSlideBtn) {
-                const canDelete = (currentRole === 'teacher' || currentRole === 'student') && lesson.slides.length > 1;
+                const canDelete = currentRole === 'teacher' && lesson.slides.length > 1;
                 delSlideBtn.classList.toggle('hidden', !canDelete);
                 delSlideBtn.onclick = () => {
                     if (!confirm(`هل أنت متأكد من حذف الشريحة "${slide.title}"؟`)) return;
@@ -2538,7 +2668,7 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
                                 <i class="fa-solid fa-globe text-sky-600"></i>
                                 <span>نتيجة المتصفح (Preview)</span>
                             </div>
-                            <iframe id="html-lab-preview" class="w-full flex-1 min-h-[210px] bg-white"></iframe>
+                            <iframe id="html-lab-preview" sandbox="allow-same-origin" class="w-full flex-1 min-h-[210px] bg-white"></iframe>
                         </div>
                     </div>
                 `;
@@ -2865,7 +2995,7 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
 
             const loginTime = new Date().toLocaleTimeString('ar-EG');
             const loginDate = new Date().toLocaleDateString('ar-EG');
-            const safeId = name.replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, '_');
+            const safeId = (window.fbGetUid && window.fbGetUid()) || name.replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, '_');
             studentProfile = {
                 id: safeId,
                 name,
@@ -2896,8 +3026,8 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
             myProjBtn.classList.add('flex');
             ['edit-mode-btn', 'add-slide-btn'].forEach(id => {
                 const el = document.getElementById(id);
-                el.classList.remove('hidden');
-                el.classList.add('flex');
+                el.classList.add('hidden');
+                el.classList.remove('flex');
             });
             document.getElementById('dashboard-btn').classList.add('hidden');
             document.getElementById('print-btn').classList.add('hidden');
@@ -2909,12 +3039,18 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
             renderSlide();
         });
 
-        // دخول المعلم
-        document.getElementById('teacher-login-form').addEventListener('submit', (e) => {
+        // دخول المعلم (مصادقة حقيقية عبر Firebase Auth)
+        document.getElementById('teacher-login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const pin = document.getElementById('teacher-pin-input').value.trim();
-            if (pin !== TEACHER_PIN) {
-                showToast('رمز مرور المعلم غير صحيح!', 'warning');
+            const email = document.getElementById('teacher-email-input').value.trim();
+            const password = document.getElementById('teacher-password-input').value;
+            try {
+                if (!window.fbSignInTeacher) {
+                    throw new Error('خدمة Firebase Auth غير متاحة حالياً.');
+                }
+                await window.fbSignInTeacher(email, password);
+            } catch (err) {
+                showToast('فشل تسجيل الدخول: تأكد من البريد الإلكتروني وكلمة المرور في Firebase Auth.', 'warning');
                 return;
             }
             currentRole = 'teacher';
@@ -2946,7 +3082,15 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
             isEditMode = false;
             document.body.classList.remove('student-mode', 'edit-mode', 'blur-active');
             document.getElementById('auth-modal').classList.remove('hidden');
-            document.getElementById('teacher-pin-input').value = '';
+            const te = document.getElementById('teacher-email-input');
+            const tp = document.getElementById('teacher-password-input');
+            if (te) te.value = '';
+            if (tp) tp.value = '';
+            if (window.fbSignOut) window.fbSignOut().catch(() => {});
+            ['edit-mode-btn', 'add-slide-btn', 'dashboard-btn', 'print-btn', 'my-projects-btn', 'delete-slide-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+            });
             renderDeviceLockInfo();
         });
 
@@ -3229,6 +3373,10 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
 
         // وضع التعديل المباشر
         document.getElementById('edit-mode-btn').addEventListener('click', () => {
+            if (currentRole !== 'teacher') {
+                showToast('وضع التعديل متاح للمعلم فقط!', 'warning');
+                return;
+            }
             isEditMode = !isEditMode;
             document.body.classList.toggle('edit-mode', isEditMode);
             document.getElementById('edit-mode-text').textContent = isEditMode ? 'حفظ التعديلات' : 'وضع التعديل';
@@ -3237,13 +3385,17 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
             renderSlide();
         });
 
-        // إضافة شريحة جديدة في أي درس وأي مكان (للمعلم وللطالب)
+        // إضافة شريحة جديدة في أي درس وأي مكان (للمعلم فقط)
         const addSlideModal = document.getElementById('add-slide-modal');
         const addLessonSelect = document.getElementById('add-slide-lesson-select');
         const addPosSelect = document.getElementById('add-slide-position-select');
         const addTitleInput = document.getElementById('add-slide-title-input');
 
         document.getElementById('add-slide-btn').addEventListener('click', () => {
+            if (currentRole !== 'teacher') {
+                showToast('إضافة الشرائح متاحة للمعلم فقط!', 'warning');
+                return;
+            }
             const current = flatSlides[currentIndex];
             addLessonSelect.innerHTML = '';
             curriculum.forEach((u, uIdx) => {
@@ -3267,6 +3419,7 @@ mysql_query("DELETE FROM terms WHERE Id = '$id'");
         });
 
         document.getElementById('confirm-add-slide-btn').addEventListener('click', () => {
+            if (currentRole !== 'teacher') return;
             const [uIdx, lIdx] = addLessonSelect.value.split(':').map(Number);
             const targetUnit = curriculum[uIdx];
             const targetLesson = targetUnit && targetUnit.lessons[lIdx];
