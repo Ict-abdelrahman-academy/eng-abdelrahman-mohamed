@@ -3414,8 +3414,7 @@ if ($term === '' || $definition === '') {
                 try {
                     const text = await file.text();
                     // استخراج الأكواد سواء من ملف TXT أو CSV
-                    const codes = text.split(/[
-,;]+/).map(s => s.trim().toUpperCase()).filter(s => s.startsWith('ICT-'));
+                    const codes = text.split(/[\r\n,;]+/).map(s => s.trim().toUpperCase()).filter(s => s.startsWith('ICT-'));
                     if (!codes.length) {
                         showToast('لم يتم العثور على أكواد صالحة داخل الملف (يجب أن تبدأ بـ ICT-).', 'warning');
                         return;
